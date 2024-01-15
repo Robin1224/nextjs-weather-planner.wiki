@@ -236,4 +236,20 @@ Wanneer we de response krijgen van de API moet de data gemuteerd worden voordat 
 
 ### Null values omzetten
 
-Sommige activiteiten hebben een `null` value in de `maxTemp` of de `minTemp` key. Als dit het geval is, willen we net als bij de useTemperature hook de 
+Sommige activiteiten hebben een `null` value in de `maxTemp` of de `minTemp` key. Als dit het geval is, willen we [net als bij de useTemperature hook](https://github.com/Robin1224/nextjs-the-startup/wiki/3)-%F0%9F%94%A8-Bouwen-(WEEK-1)#null-values-omzetten) de values omzetten naar -100 en 100 zodat wij ze kunnen gebruiken voor onze vergelijkingen met de temperatuur.
+
+### Activiteiten sorteren
+
+Om te checken of de activiteiten wel of niet mogelijk zijn, willen we iedere activiteit een voor een langsgaan, en vervolgens onze temperatuur te vergelijken met de `minTemp` en `maxTemp` van de activiteit. Als het binnen de range zit, voegen we de activiteit toe aan onze mogelijke activiteiten array. Is dit niet het geval, dan voegen we het toe aan onze niet mogelijke activiteiten array. 
+
+Ook zijn er activiteiten die een `minTemp` value van `null` hebben, én een `maxTemp` value van `null`. Dit houdt in dat deze activiteit altijd mogelijk is. Daarom checken we altijd eerst of beiden van deze values `null` zijn, en als dit het geval is, zetten we de activiteit meteen in onze mogelijke activiteiten array.
+
+# 🧱 Components
+<img src="https://github.com/Robin1224/nextjs-the-startup/assets/81151231/e5a96030-22bd-4869-a91f-7d5622d65f4e" width="300px" align="right">
+
+Ik heb in dit project een heel aantal components gemaakt, en ik heb ook in deze eerste week al een heel aantal van deze components afgekregen. De meeste van deze componenten zijn vrij simpel, maar er zijn een paar die interessant zijn om te benoemen:
+
+* CurrentTemp
+* ActivitiesList
+* ActivityItem
+
