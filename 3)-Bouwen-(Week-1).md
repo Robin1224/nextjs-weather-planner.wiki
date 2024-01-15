@@ -1,27 +1,25 @@
-# Week 1
-
-## Vercel initialisatie
+# Vercel initialisatie
 De website is gecreëerd en gehost op Vercel. Dit is naar mijn mening de makkelijkste manier om React met NextJS toe te passen. Ik heb via Vercel een nieuw project aangemaakt met de NextJS template. Dit betekent dat ik naast NextJS & React ook een vooringestelde installatie van Tailwind en van Typescript op mijn website krijg.
 
-### Typescript
+## Typescript
 Persoonlijk vind ik Typescript een fijne manier van werken. Het helpt mij vooral om inzicht te krijgen in de vorm van mijn data en om ervoor te zorgen dat deze ook consistent blijft. Ik ben er onderhand redelijk aan gewend geraakt; ook al ging het eerst vrij stroef, is mijn productiviteit met Typescript nu vrijwel hetzelfde. 
 
-### Tailwind
+## Tailwind
 Tailwind vind ik persoonlijk ook een erg fijne library om mee te werken. Het helpt mij om mijn designs veel sneller op mijn pagina te krijgen. Ook al zorgt het voor een nogal rommelige class list op mijn elementen, vind ik dit persoonlijk niet zo'n probleem. Omdat mijn pagina via React opgedeeld is in componenten, kan ik alles alsnog makkelijk vinden. Het feit dat ik deze elementen nu niet kan labelen voor middel van classes is daarom voor mij persoonlijk niet zo'n probleem.
 
-## Hooks
+# Hooks
 Op mijn website maak ik veel gebruik van APIs, om de data op te halen die de website toont. Wanneer ik deze data echter ophaal, moet ik het vervolgens ook muteren om zo te zorgen dat de data bruikbaar is voor mijn website. Omdat ik deze data dus iedere keer weer moet muteren wanneer ik een fetch request uitvoer naar de API, heb ik ervoor gekozen om al deze logica in hooks te zetten. Dit betekent dat ik deze code dan iedere keer kan hergebruiken wanneer ik de data nodig heb.
 
 Ik heb in de eerste week drie hooks gemaakt.
 
-### Caching
+## Caching
 NextJS heeft een erg uitgebreide caching functie, waar ik goed gebruik van wilde maken. Eigenlijk hoeft de pagina namelijk maar eens per dag opnieuw gerenderd te worden, en kan het vervolgens als statische HTML geserveerd worden. Hoe ik dit voor elkaar heb gekregen is door middel van een paar stappen:
 
-1. **Cache fetch requests**
-2. **Invalidate cache dagelijks**
-3. **Pagina geopend met invalid cache = nieuw fetch request**
+1. Cache fetch requests
+2. Invalidate cache dagelijks
+3. Pagina geopend met invalid cache = nieuw fetch request
 
-
+### Cache fetch requests
 Fetch requests worden door NextJS automatisch gecached. Hier hoef ik in principe weinig aan te veranderen, behalve dat ik bij iedere fetch request een tag toevoeg. Met deze tag kan ik dan vervolgens zelf ervoor zorgen dat de cache geïnvalideerd wordt wanneer dat nodig is. De tag voeg ik toe aan mijn fetch request met de volgende code:
 
 ```ts
@@ -30,7 +28,39 @@ fetch('URL', { next: { tags: ['TAG'] } })
 
 Dit is mogelijk in Next, omdat de fetch functie die aangeroepen wordt niet de originele basis fetch functie is; wanneer een fetch functie aangeroepen wordt binnen Next, roept het eigenlijk een Next functie aan die de originele fetch API extend, en daar meer functies aan toevoegt. Dit is ook hoe Next er voor zorgt dat de requests automatisch gecached worden.
 
-_Invalidate cache dagelijks_
+### Invalidate cache dagelijks
+Nu hebben we de data gecached, maar willen we ervoor zorgen dat het iedere dag opnieuw gefetcht wordt. De beste manier die ik kon vinden om dit voor elkaar te krijgen, was door middel van een cron job. 
+
+Een cron job is een API request wat telkens opnieuw uitgevoerd wordt, op basis van een schedule wat je aan de cron job meegeeft. Vercel heeft hier ingebouwde functionaliteit voor, en kan door middel van een cron schedule fetch requests uitvoeren naar je eigen website, die vervolgens dus weer een bepaalde functionaliteit uitvoeren.
+
+Dit betekent echter dat ik op mijn website ook een API endpoint heb moeten bouwen. Dit heb ik gedaan met een Route Handler van NextJS, die er als volgt uitziet:
+
+```ts
+import { revalidateTag } from "next/cache";
+import { type NextRequest } from "next/server";
+
+export const runtime = "edge";
+
+export async function GET(request: NextRequest) {
+  const authHeader = request.headers.get('authorization');
+
+  if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
+    console.log("Unauthorized request to revalidateData");
+    return new Response('Unauthorized', {
+      status: 401,
+    });
+  }
+  console.log("Successful request to revalidateData");
+  revalidateTag("weatherData");
+  return Response.json({ success: true });
+}
+```
+
+Ik heb ervoor gekozen om deze functie als edge-functie uit te voeren, omdat de edge runtime lichter is dan de serverless runtime, en daarom ook goedkoper is op schaal.
+
+De endpoint voor deze API is `/api/revalidateData`. Om ervoor te zorgen dat alleen de cron job deze functie kan uitvoeren en niet een ander persoon, heb ik gebruik gemaakt van de autorisatiefunctie van Vercel's cron jobs. Ik heb in mijn .env variabelen een nieuw variabele aangemaakt genaamd CRON_SECRET. Wanneer Vercel dan een cron job uitvoert, neemt het dit variabele mee in de request header. Vervolgens kan ik in de Route Handler checken of de autorisatie token van de request overeenkomt met het environment variabele in mijn .env bestand. 
+
+Als de autorisatie klopt, 
 
 ### useForecast
 Mijn eerste hook `useForecast`, is voor de API endpoint `/get-forecast`. 
@@ -67,4 +97,6 @@ export default useForecast
 
 Wanneer het fetch request binnenkomt, moet de data gemuteerd worden voordat we het kunnen gebruiken. Er gebeuren uiteindelijk 3 dingen:
 
-1. 
+1. Iedere entry in de response wordt langsgegaan, en alle entries met de temperatuur in fahrenheit worden omgerekend naar celsius.
+2. Iedere entry met een windrichting van twee letters (bijv. SW) krijgt een `/` tussen de letters, zodat het overeenkomt met het design (bijv. S/W)
+3. De entries worden afgekort, zodat alleen de eerste aantal entries returned worden. Dit is omdat we voor het design alleen de eerste 5 dagen nodig hebben.
