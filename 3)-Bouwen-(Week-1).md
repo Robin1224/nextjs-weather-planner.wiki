@@ -60,7 +60,20 @@ Ik heb ervoor gekozen om deze functie als edge-functie uit te voeren, omdat de e
 
 De endpoint voor deze API is `/api/revalidateData`. Om ervoor te zorgen dat alleen de cron job deze functie kan uitvoeren en niet een ander persoon, heb ik gebruik gemaakt van de autorisatiefunctie van Vercel's cron jobs. Ik heb in mijn .env variabelen een nieuw variabele aangemaakt genaamd CRON_SECRET. Wanneer Vercel dan een cron job uitvoert, neemt het dit variabele mee in de request header. Vervolgens kan ik in de Route Handler checken of de autorisatie token van de request overeenkomt met het environment variabele in mijn .env bestand. 
 
-Als de autorisatie klopt, 
+Als de autorisatie klopt, roep ik de Next functie `revalidateTag` aan om alle fetch requests met de tag `"weatherData"` te invalideren. Deze tag heb ik aan al mijn fetch requests gekoppeld.
+
+Vervolgens geef ik als response een success, zodat de cron job weet dat de functie geslaagd is.
+
+Ten slotte heb ik een `vercel.json` bestand aangemaakt, en hier mijn cron job in toegevoegd. Dit ziet er als volgt uit:
+
+```json
+{
+  "crons": [{
+    "path": "/api/revalidateData",
+    "schedule": "0 0 * * *"
+  }]
+}
+```
 
 ### useForecast
 Mijn eerste hook `useForecast`, is voor de API endpoint `/get-forecast`. 
@@ -100,3 +113,8 @@ Wanneer het fetch request binnenkomt, moet de data gemuteerd worden voordat we h
 1. Iedere entry in de response wordt langsgegaan, en alle entries met de temperatuur in fahrenheit worden omgerekend naar celsius.
 2. Iedere entry met een windrichting van twee letters (bijv. SW) krijgt een `/` tussen de letters, zodat het overeenkomt met het design (bijv. S/W)
 3. De entries worden afgekort, zodat alleen de eerste aantal entries returned worden. Dit is omdat we voor het design alleen de eerste 5 dagen nodig hebben.
+
+Vervolgens wordt het resultaat hiervan dan returned, zodat we dit kunnen gebruiken als data op de website.
+
+### useForecast
+
