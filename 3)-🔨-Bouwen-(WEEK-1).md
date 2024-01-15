@@ -161,7 +161,9 @@ const useTemperature = async () => {
 export default useTemperature
 ```
 
-Wanneer dit request gemaakt wordt, moet de response eerst gemuteerd worden voordat ik het kan gebruiken. Er gebeuren een aantal dingen:
+Bij het maken van de fetch request, gebruiken ik `, { cache: 'no-store'})`. Dit betekent dat ik de response ervan **niet** wil cachen. Dit omdat de API endpoint niet de daadwerkelijke temperatuur van vandaag geeft. Het geeft echter iedere keer dat het aangeroepen wordt een andere willekeurige temperatuur. Zo is het makkelijker te zien of de website wel of niet goed werkt. Dit betekent dus dat de response iedere keer dat we de endpoint aanroepen anders zal zijn, dus willen we het niet cachen.
+
+Wanneer het fetch request gemaakt wordt, moet de response eerst gemuteerd worden voordat ik het kan gebruiken. Er gebeuren een aantal dingen:
 
 1. Nieuw, leeg object aanmaken
 2. Temperatuur omrekenen naar celsius & toevoegen aan object
@@ -236,7 +238,7 @@ Wanneer we de response krijgen van de API moet de data gemuteerd worden voordat 
 
 ### Null values omzetten
 
-Sommige activiteiten hebben een `null` value in de `maxTemp` of de `minTemp` key. Als dit het geval is, willen we [net als bij de useTemperature hook](https://github.com/Robin1224/nextjs-the-startup/wiki/3)-%F0%9F%94%A8-Bouwen-(WEEK-1)#null-values-omzetten) de values omzetten naar -100 en 100 zodat wij ze kunnen gebruiken voor onze vergelijkingen met de temperatuur.
+Sommige activiteiten hebben een `null` value in de `maxTemp` of de `minTemp` key. Als dit het geval is, willen we net als bij de useTemperature hook de values omzetten naar -100 en 100 zodat wij ze kunnen gebruiken voor onze vergelijkingen met de temperatuur.
 
 ### Activiteiten sorteren
 
@@ -250,7 +252,114 @@ Ook zijn er activiteiten die een `minTemp` value van `null` hebben, én een `max
 Ik heb in dit project een heel aantal components gemaakt, en ik heb ook in deze eerste week al een heel aantal van deze components afgekregen. De meeste van deze componenten zijn vrij simpel, maar er zijn een paar die interessant zijn om te benoemen:
 
 * CurrentTemp
-> In de CurrentTemp component is te zien hoe ik mijn data uit [de useTemperature hook](https://github.com/Robin1224/nextjs-the-startup/wiki/3)-%F0%9F%94%A8-Bouwen-(WEEK-1)#-usetemperature) gebruik, vooral hoe ik de twee delen van de beschrijving toepas om zo mijn temperatuur middenin de beschrijving te kunnen tonen.
+> In de `CurrentTemp` component is te zien hoe ik mijn data uit de `useTemperature` hook gebruik, vooral hoe ik de twee delen van de beschrijving toepas om zo mijn temperatuur middenin de beschrijving te kunnen tonen.
 * ActivitiesList
+> In de `ActivitiesList` component is te zien hoe ik via de `.map` functie over mijn activiteiten itereer, en vervolgens voor iedere activiteit een `ActivityItem` component render, waar ik alleen de data van die activiteit aan meegeef.
 * ActivityItem
+> In de `ActivityItem` component is te zien hoe ik de data van `ActivityList` gebruik om een activiteit weer te geven.
 
+<br clear="right"/>
+
+## ❄️ CurrentTemp
+<img src="https://github.com/Robin1224/nextjs-the-startup/assets/81151231/3457c77d-9dc0-418a-9fd4-e1ec6e689b5e" width="300px" align="right">
+
+```tsx
+interface Props {
+  temperature: any;
+}
+const CurrentTemp = (props: Props) => {
+  return (
+    <section className="bg-rose pt-1 p-5 rounded-md">
+      <span className="text-[5.625rem]">{props.temperature.temp}˚</span>
+      <h2 className="text-lg leading-7">
+        {props.temperature.title_1}
+        {props.temperature.temp}
+        {props.temperature.title_2}
+      </h2>
+      <p className="font-thin leading-7 mt-4">
+        {props.temperature.description}
+      </p>
+    </section>
+  );
+};
+export default CurrentTemp;
+```
+
+CurrentTemp toont de temperatuur op dit moment. Het neemt een object genaamd `temperature` als prop. Dit is het object wat we gekregen hebben van onze `useTemperature` hook, wat betekent dat er 4 keys op dit object zitten:
+
+1. `temperature.temp` - De huidige temperatuur als getal
+2. `temperature.title_1` - Het eerste deel van de beschrijving, vòòr de temperatuur
+3. `temperature.title_2` - Het tweede deel van de beschrijving, ná de temperatuur
+4. `temperature.description` - De uitgebreidere beschrijving, voor onder aan het component.
+
+Binnen het component gebruik ik dan `props.temperature.temp` om de temperatuur te tonen in de grote teller boven in het component. Daarna gebruik ik `props.temperature.title_1`, `props.temperature.temp` en `props.temperature.title_2` op rij om ervoor te zorgen dat de temperatuur tussen de twee delen van de beschrijving komt te staan. Ten slotte gebruik ik dan `props.temperature.description` om de uitgebreide beschrijving te tonen onder aan het component.
+
+<br clear="right"/>
+
+## 🗄 ActivitiesList
+<img src="https://github.com/Robin1224/nextjs-the-startup/assets/81151231/fa16bfef-f5c5-47a3-8cca-ed07ae8573d9" width="300px" align="right">
+
+```tsx
+import useActivities from "@/src/hooks/useActivities";
+import ActivityItem from "./ActivityItem";
+
+interface Props {
+  possible: boolean;
+  temperature: number;
+}
+const ActivitiesList = async (props: Props) => {
+  const activities = await useActivities(props.temperature, props.possible);
+
+  return (
+    <>
+      {activities.map((activity: any, index) => (
+        <ActivityItem activity={activity} key={index} />
+        
+      ))}
+    </>
+  );
+};
+export default ActivitiesList;
+```
+
+`ActivitiesList` gebruikt de `useActivities` hook om een lijst met activiteiten op te vragen. Om ervoor te zorgen dat ditzelfde component gebruikt kan worden bij het weergeven van mogelijke èn niet mogelijke activiteiten accepteert het component twee props: `temperature` en `possible`. Temperature wordt uiteindelijk gehaald uit de data van de `useTemperature` hook, en `possible` wordt gewoon aangegeven in de parent component van ActivitiesList, en is dus hardcoded.
+
+Deze props worden dus meegegeven wanneer de component de `useActivities` hook aanroept, zodat we alleen de activiteiten terugkrijgen die voor ons van belang zijn. 
+
+Vervolgens gebruik ik de `.map` functie binnen Javascript om te itereren over de data die ik van `useActivities` teruggekregen heb. Voor iedere entry in deze array wil ik dan vervolgens een `ActivityItem` component renderen, waar ik de data voor de huidige iteratie aan meegeef. Daarnaast krijgt het ook een `key` attribuut. Dit kan niet worden gebruikt in de `ActivityItem` component, maar is juist een ingebouwd attribuut van React, wat React nodig heeft om de verschillende instanties van `ActivityItem` van elkaar te kunnen onderscheiden.
+
+<br clear="right"/>
+
+## 🗄 ActivityItem
+<img src="https://github.com/Robin1224/nextjs-the-startup/assets/81151231/48443bf3-ed63-48cf-bb41-d062584fd5e0" width="300px" align="right">
+
+```tsx
+import Separator from "../utility/Separator";
+import Image from "next/image";
+
+interface Props {
+  activity: any;
+}
+const ActivityItem = (props: Props) => {
+  return (
+    <div className="w-full flex flex-col relative">
+      <Image
+        src={props.activity.mainImageUrl}
+        alt={`${props.activity.title} image`}
+        className="mt-5 h-32"
+        width={335}
+        height={130}
+        style={{objectFit: "cover",}}
+      />
+      <span className="mt-5 text-lg">{props.activity.title}</span>
+      <span className="mt-3 leading-7 font-light">{props.activity.shortDescription}</span>
+      <Separator className="mt-5 mb-1 bg-black-200 h-px" orientation="horizontal" />
+    </div>
+  );
+};
+export default ActivityItem;
+```
+
+`ActivityItem` toont 1 activiteit, en neemt daarvoor een object als prop, meegegeven door `ActivitiesList`. Op dit object zitten dan onder anderen de keys `mainImageUrl`, `title` en `shortDescription`.
+
+Om deze data dan te tonen in ons component gebruik ik `props.activity.mainImageUrl`, `props.activity.title` en `props.activity.shortDescription`. Ik gebruik het NextJS `Image` component om de foto te renderen, omdat dit ingebouwde functionaliteit heeft voor het optimaliseren van de foto, en deze foto dan ook gecachet kan worden en lokaal geserveerd kan worden met de pagina.
