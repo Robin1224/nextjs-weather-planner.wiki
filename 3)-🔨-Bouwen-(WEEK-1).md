@@ -1,4 +1,4 @@
-# 🧰 Vercel initialisatie
+# Vercel initialisatie 🧰
 De website is gecreëerd en gehost op Vercel. Dit is naar mijn mening de makkelijkste manier om React met NextJS toe te passen. Ik heb via Vercel een nieuw project aangemaakt met de NextJS template. Dit betekent dat ik naast NextJS & React ook een vooringestelde installatie van Tailwind en van Typescript op mijn website krijg.
 
 ## Typescript
@@ -7,7 +7,7 @@ Persoonlijk vind ik Typescript een fijne manier van werken. Het helpt mij vooral
 ## Tailwind
 Tailwind vind ik persoonlijk ook een erg fijne library om mee te werken. Het helpt mij om mijn designs veel sneller op mijn pagina te krijgen. Ook al zorgt het voor een nogal rommelige class list op mijn elementen, vind ik dit persoonlijk niet zo'n probleem. Omdat mijn pagina via React opgedeeld is in componenten, kan ik alles alsnog makkelijk vinden. Het feit dat ik deze elementen nu niet kan labelen voor middel van classes is daarom voor mij persoonlijk niet zo'n probleem.
 
-# ♻️ Hooks
+# Hooks ♻️
 Op mijn website maak ik veel gebruik van APIs, om de data op te halen die de website toont. Wanneer ik deze data echter ophaal, moet ik het vervolgens ook muteren om zo te zorgen dat de data bruikbaar is voor mijn website. Omdat ik deze data dus iedere keer weer moet muteren wanneer ik een fetch request uitvoer naar de API, heb ik ervoor gekozen om al deze logica in hooks te zetten. Dit betekent dat ik deze code dan iedere keer kan hergebruiken wanneer ik de data nodig heb.
 
 Ik heb in de eerste week drie hooks gemaakt.
@@ -246,7 +246,7 @@ Om te checken of de activiteiten wel of niet mogelijk zijn, willen we iedere act
 
 Ook zijn er activiteiten die een `minTemp` value van `null` hebben, én een `maxTemp` value van `null`. Dit houdt in dat deze activiteit altijd mogelijk is. Daarom checken we altijd eerst of beiden van deze values `null` zijn, en als dit het geval is, zetten we de activiteit meteen in onze mogelijke activiteiten array.
 
-# 🧱 Components
+# Components 🧱
 <img src="https://github.com/Robin1224/nextjs-the-startup/assets/81151231/e5a96030-22bd-4869-a91f-7d5622d65f4e" width="300px" align="right">
 
 Ik heb in dit project een heel aantal components gemaakt, en ik heb ook in deze eerste week al een heel aantal van deze components afgekregen. De meeste van deze componenten zijn vrij simpel, maar er zijn een paar die interessant zijn om te benoemen:
