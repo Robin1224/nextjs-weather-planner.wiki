@@ -1,10 +1,10 @@
 # 🧰 Vercel initialisatie
 De website is gecreëerd en gehost op Vercel. Dit is naar mijn mening de makkelijkste manier om React met NextJS toe te passen. Ik heb via Vercel een nieuw project aangemaakt met de NextJS template. Dit betekent dat ik naast NextJS & React ook een vooringestelde installatie van Tailwind en van Typescript op mijn website krijg.
 
-## ⚒ Typescript
+## Typescript
 Persoonlijk vind ik Typescript een fijne manier van werken. Het helpt mij vooral om inzicht te krijgen in de vorm van mijn data en om ervoor te zorgen dat deze ook consistent blijft. Ik ben er onderhand redelijk aan gewend geraakt; ook al ging het eerst vrij stroef, is mijn productiviteit met Typescript nu vrijwel hetzelfde. 
 
-## 🛠 Tailwind
+## Tailwind
 Tailwind vind ik persoonlijk ook een erg fijne library om mee te werken. Het helpt mij om mijn designs veel sneller op mijn pagina te krijgen. Ook al zorgt het voor een nogal rommelige class list op mijn elementen, vind ik dit persoonlijk niet zo'n probleem. Omdat mijn pagina via React opgedeeld is in componenten, kan ik alles alsnog makkelijk vinden. Het feit dat ik deze elementen nu niet kan labelen voor middel van classes is daarom voor mij persoonlijk niet zo'n probleem.
 
 # ♻️ Hooks
@@ -12,7 +12,7 @@ Op mijn website maak ik veel gebruik van APIs, om de data op te halen die de web
 
 Ik heb in de eerste week drie hooks gemaakt.
 
-## 💾 Caching
+## Caching
 NextJS heeft een erg uitgebreide caching functie, waar ik goed gebruik van wilde maken. Eigenlijk hoeft de pagina namelijk maar eens per dag opnieuw gerenderd te worden, en kan het vervolgens als statische HTML geserveerd worden. Hoe ik dit voor elkaar heb gekregen is door middel van een paar stappen:
 
 1. Cache fetch requests
@@ -79,7 +79,7 @@ Ten slotte heb ik een `vercel.json` bestand aangemaakt, en hier mijn cron job in
 
 Wanneer een gebruiker vervolgens weer de pagina opent, merkt Next dat de cache invalid is, en voert het automatisch weer een nieuw fetch request uit naar de API endpoint. Deze wordt dan opnieuw gecacht, waarna het proces zich de volgende dag weer herhaalt.
 
-## ⛅️ useForecast
+## useForecast
 Mijn eerste hook `useForecast` is voor de API endpoint `/get-forecast`. 
 
 Dit API endpoint geeft het weerbericht voor de komende 7 dagen. De code voor deze hooks is als volgt:
@@ -120,7 +120,7 @@ Wanneer het fetch request binnenkomt, moet de data gemuteerd worden voordat we h
 
 Vervolgens wordt het resultaat hiervan dan returned, zodat we dit kunnen gebruiken als data op de website.
 
-## 🌡 useTemperature
+## useTemperature
 Mijn tweede hook `useTemperature` is voor de API endpoint `/get-weather`.
 
 Dit API endpoint geeft de temperatuur voor vandaag, en een lijst van beschrijvingen die getoond kunnen worden bij een bepaalde temperatuur. De code is als volgt:
@@ -189,7 +189,7 @@ De beschrijvingen die ik van de API krijg hebben echter een plek middenin voor d
 
 Vervolgens voeg ik beiden van deze delen toe aan mijn return object.
 
-## 🏃 useActivities
+## useActivities
 Mijn derde hook `useActivities` is voor het API endpoint `/get-things-to-do`.
 
 Dit API endpoint geeft een lijst van activiteiten. De code is als volgt:
@@ -260,7 +260,7 @@ Ik heb in dit project een heel aantal components gemaakt, en ik heb ook in deze 
 
 <br clear="right"/>
 
-## ❄️ CurrentTemp
+## CurrentTemp
 <img src="https://github.com/Robin1224/nextjs-the-startup/assets/81151231/3457c77d-9dc0-418a-9fd4-e1ec6e689b5e" width="300px" align="right">
 
 ```tsx
@@ -296,7 +296,7 @@ Binnen het component gebruik ik dan `props.temperature.temp` om de temperatuur t
 
 <br clear="right"/>
 
-## 🗄 ActivitiesList
+## ActivitiesList
 <img src="https://github.com/Robin1224/nextjs-the-startup/assets/81151231/fa16bfef-f5c5-47a3-8cca-ed07ae8573d9" width="300px" align="right">
 
 ```tsx
@@ -330,7 +330,7 @@ Vervolgens gebruik ik de `.map` functie binnen Javascript om te itereren over de
 
 <br clear="right"/>
 
-## 🗄 ActivityItem
+## ActivityItem
 <img src="https://github.com/Robin1224/nextjs-the-startup/assets/81151231/48443bf3-ed63-48cf-bb41-d062584fd5e0" width="300px" align="right">
 
 ```tsx
