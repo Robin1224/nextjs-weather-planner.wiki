@@ -1,18 +1,18 @@
-# Vercel initialisatie
+# 🧰 Vercel initialisatie
 De website is gecreëerd en gehost op Vercel. Dit is naar mijn mening de makkelijkste manier om React met NextJS toe te passen. Ik heb via Vercel een nieuw project aangemaakt met de NextJS template. Dit betekent dat ik naast NextJS & React ook een vooringestelde installatie van Tailwind en van Typescript op mijn website krijg.
 
-## Typescript
+## ⚒ Typescript
 Persoonlijk vind ik Typescript een fijne manier van werken. Het helpt mij vooral om inzicht te krijgen in de vorm van mijn data en om ervoor te zorgen dat deze ook consistent blijft. Ik ben er onderhand redelijk aan gewend geraakt; ook al ging het eerst vrij stroef, is mijn productiviteit met Typescript nu vrijwel hetzelfde. 
 
-## Tailwind
+## 🛠 Tailwind
 Tailwind vind ik persoonlijk ook een erg fijne library om mee te werken. Het helpt mij om mijn designs veel sneller op mijn pagina te krijgen. Ook al zorgt het voor een nogal rommelige class list op mijn elementen, vind ik dit persoonlijk niet zo'n probleem. Omdat mijn pagina via React opgedeeld is in componenten, kan ik alles alsnog makkelijk vinden. Het feit dat ik deze elementen nu niet kan labelen voor middel van classes is daarom voor mij persoonlijk niet zo'n probleem.
 
-# Hooks
+# ♻️ Hooks
 Op mijn website maak ik veel gebruik van APIs, om de data op te halen die de website toont. Wanneer ik deze data echter ophaal, moet ik het vervolgens ook muteren om zo te zorgen dat de data bruikbaar is voor mijn website. Omdat ik deze data dus iedere keer weer moet muteren wanneer ik een fetch request uitvoer naar de API, heb ik ervoor gekozen om al deze logica in hooks te zetten. Dit betekent dat ik deze code dan iedere keer kan hergebruiken wanneer ik de data nodig heb.
 
 Ik heb in de eerste week drie hooks gemaakt.
 
-## Caching
+## 💾 Caching
 NextJS heeft een erg uitgebreide caching functie, waar ik goed gebruik van wilde maken. Eigenlijk hoeft de pagina namelijk maar eens per dag opnieuw gerenderd te worden, en kan het vervolgens als statische HTML geserveerd worden. Hoe ik dit voor elkaar heb gekregen is door middel van een paar stappen:
 
 1. Cache fetch requests
@@ -75,8 +75,12 @@ Ten slotte heb ik een `vercel.json` bestand aangemaakt, en hier mijn cron job in
 }
 ```
 
-### useForecast
-Mijn eerste hook `useForecast`, is voor de API endpoint `/get-forecast`. 
+### Nieuw request
+
+Wanneer een gebruiker vervolgens weer de pagina opent, merkt Next dat de cache invalid is, en voert het automatisch weer een nieuw fetch request uit naar de API endpoint. Deze wordt dan opnieuw gecacht, waarna het proces zich de volgende dag weer herhaalt.
+
+## ⛅️ useForecast
+Mijn eerste hook `useForecast` is voor de API endpoint `/get-forecast`. 
 
 Dit API endpoint geeft het weerbericht voor de komende 7 dagen. De code voor deze hooks is als volgt:
 
@@ -110,11 +114,53 @@ export default useForecast
 
 Wanneer het fetch request binnenkomt, moet de data gemuteerd worden voordat we het kunnen gebruiken. Er gebeuren uiteindelijk 3 dingen:
 
-1. Iedere entry in de response wordt langsgegaan, en alle entries met de temperatuur in fahrenheit worden omgerekend naar celsius.
-2. Iedere entry met een windrichting van twee letters (bijv. SW) krijgt een `/` tussen de letters, zodat het overeenkomt met het design (bijv. S/W)
-3. De entries worden afgekort, zodat alleen de eerste aantal entries returned worden. Dit is omdat we voor het design alleen de eerste 5 dagen nodig hebben.
+1. Iedere entry in de response wordt langsgegaan, en **alle entries met de temperatuur in fahrenheit worden omgerekend naar celsius**.
+2. Iedere entry met **een windrichting van twee letters (bijv. SW) krijgt een `/` tussen de letters**, zodat het overeenkomt met het design (bijv. S/W)
+3. **Het aantal entries wordt ingekort**, zodat alleen de eerste aantal entries returned worden. Dit is omdat we voor het design alleen de eerste 5 dagen nodig hebben.
 
 Vervolgens wordt het resultaat hiervan dan returned, zodat we dit kunnen gebruiken als data op de website.
 
-### useForecast
+## 🌡 useTemperature
+Mijn tweede hook `useTemperature` is voor de API endpoint `/get-weather`.
 
+Dit API endpoint geeft de temperatuur voor vandaag, en een lijst van beschrijvingen die getoond kunnen worden bij een bepaalde temperatuur. De code is als volgt:
+
+```ts
+const useTemperature = async () => {
+  const res = await fetch('https://dtnl-frontend-case.vercel.app/api/get-weather', { cache: 'no-store'}).then((response) => response.json())
+  const sanitizedRes = {temp: 0, title_1: '', title_2: '', description: ''};
+  const keyword = '{{ CELCIUS }}';
+
+  if (res.temperature.metric === 'FAHRENHEIT') {
+    res.temperature.temp = Math.round((res.temperature.temp - 32) * 5/9);
+    res.temperature.metric = 'CELCIUS';
+    sanitizedRes.temp = res.temperature.temp;
+  } else {
+    sanitizedRes.temp = res.temperature.temp;
+  };
+
+  res.weatherInfo.forEach((entry: any) => {
+    if (entry.minTemp === null) {
+      entry.minTemp = -100;
+    }
+    if (entry.maxTemp === null) {
+      entry.maxTemp = 100;
+    }
+    if (res.temperature.temp >= entry.minTemp && res.temperature.temp <= entry.maxTemp) {
+      const wordIndex = entry.title.indexOf(keyword);
+      sanitizedRes.title_1 = entry.title.substring(0, wordIndex);
+      sanitizedRes.title_2 = entry.title.substring(wordIndex + keyword.length);
+      sanitizedRes.description = entry.description;
+      console.log(sanitizedRes);
+    }
+  });
+
+  return sanitizedRes;
+};
+
+export default useTemperature
+```
+
+Wanneer dit request gemaakt wordt, moet de response eerst gemuteerd worden voordat ik het kan gebruiken. Er gebeuren een aantal dingen:
+
+1. 
