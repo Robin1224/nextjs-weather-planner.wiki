@@ -21,7 +21,7 @@ NextJS heeft een erg uitgebreide caching functie, waar ik goed gebruik van wilde
 2. **Invalidate cache dagelijks**
 3. **Pagina geopend met invalid cache = nieuw fetch request**
 
-_Cache fetch requests:_
+
 Fetch requests worden door NextJS automatisch gecached. Hier hoef ik in principe weinig aan te veranderen, behalve dat ik bij iedere fetch request een tag toevoeg. Met deze tag kan ik dan vervolgens zelf ervoor zorgen dat de cache geïnvalideerd wordt wanneer dat nodig is. De tag voeg ik toe aan mijn fetch request met de volgende code:
 
 ```ts
@@ -30,10 +30,12 @@ fetch('URL', { next: { tags: ['TAG'] } })
 
 Dit is mogelijk in Next, omdat de fetch functie die aangeroepen wordt niet de originele basis fetch functie is; wanneer een fetch functie aangeroepen wordt binnen Next, roept het eigenlijk een Next functie aan die de originele fetch API extend, en daar meer functies aan toevoegt. Dit is ook hoe Next er voor zorgt dat de requests automatisch gecached worden.
 
+_Invalidate cache dagelijks_
+
 ### useForecast
 Mijn eerste hook `useForecast`, is voor de API endpoint `/get-forecast`. 
 
-Dit API endpoint geeft het weerbericht voor de komende 5 dagen. De code voor deze hooks is als volgt:
+Dit API endpoint geeft het weerbericht voor de komende 7 dagen. De code voor deze hooks is als volgt:
 
 ```ts
 interface Params {
@@ -62,3 +64,7 @@ const useForecast = async (params: Params) => {
 
 export default useForecast
 ```
+
+Wanneer het fetch request binnenkomt, moet de data gemuteerd worden voordat we het kunnen gebruiken. Er gebeuren uiteindelijk 3 dingen:
+
+1. 
