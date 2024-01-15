@@ -163,4 +163,77 @@ export default useTemperature
 
 Wanneer dit request gemaakt wordt, moet de response eerst gemuteerd worden voordat ik het kan gebruiken. Er gebeuren een aantal dingen:
 
-1. 
+1. Nieuw, leeg object aanmaken
+2. Temperatuur omrekenen naar celsius & toevoegen aan object
+3. `null` values omzetten voor berekingen
+4. Juiste beschrijving zoeken
+5. Beschrijving knippen tot twee delen & toevoegen aan object
+7. Nieuwe object returnen
+
+### Null values omzetten
+De response die ik van de API krijg, heeft een paar keys met value `null`. Dit betekent in dit geval dat het een oneindig getal is; zo is er een beschrijving met `minTemp: null` en `maxTemp: 0`. Dit houdt in dat deze beschrijving past bij _alle_ temperaturen onder 0.
+
+Om ervoor te zorgen dat ik deze values alsnog kan gebruiken bij het vergelijken met mijn temperatuur vandaag, zet ik ze om naar values die altijd buiten de temperatuur zullen zitten die we van de API krijgen.
+
+`minTemp: null` wordt dan bijvoorbeeld `minTemp: -100` en `maxTemp: null` wordt bijvoorbeeld `maxTemp: 100`.
+
+### Juiste beschrijving zoeken
+
+De juiste beschrijving voor de gegeven temperatuur zoek ik door alle beschrijvingen in de response een voor een langs te gaan. Bij iedere beschrijving kijk ik of mijn temperatuur dan boven de minTemp is, en onder de maxTemp. Als dit het geval is, betekent het dat de temperatuur binnen de range van de beschrijving zit, en voeg ik die beschrijving toe aan mijn return object.
+
+### Beschrijving knippen
+
+De beschrijvingen die ik van de API krijg hebben echter een plek middenin voor de temperatuur. Dit is aangegeven met de syntax `{{ CELCIUS }}`. De makkelijkste manier om ervoor te zorgen dat ik zelf de temperatuur op deze plek kon zetten, vond ik om de beschrijving op te splitsen in twee delen; het deel vòòr het variabele en het deel ná het variabele. 
+
+Vervolgens voeg ik beiden van deze delen toe aan mijn return object.
+
+## 🏃 useActivities
+Mijn derde hook `useActivities` is voor het API endpoint `/get-things-to-do`.
+
+Dit API endpoint geeft een lijst van activiteiten. De code is als volgt:
+
+```ts
+const useActivities = async (temperature: number, possible: boolean) => {
+  const res = await fetch('https://dtnl-frontend-case.vercel.app/api/get-things-to-do', { next: { tags: ['weatherData'] } }).then((response) => response.json())
+
+  let possibleActivities: Array<object> = [];
+  let notPossibleActivities: Array<object> = [];
+
+  res.activities.forEach((activity: any) => {
+    if (activity.minTemp === null && activity.maxTemp != null) {
+      activity.minTemp = -100;
+    }
+    if (activity.maxTemp === null && activity.minTemp === null) {
+      activity.maxTemp = -100;
+    }
+    if (activity.minTemp === null && activity.maxTemp === null) {
+      possibleActivities.push(activity);
+    } else if (temperature >= activity.minTemp && temperature <= activity.maxTemp) {
+      possibleActivities.push(activity);
+    } else {
+      notPossibleActivities.push(activity);
+    }
+  });
+
+  if (possible) {
+    return possibleActivities;
+  } else {
+    return notPossibleActivities;
+  }
+};
+
+export default useActivities
+```
+
+Alle activiteiten hebben een bepaalde temperatuur range waarbij ze mogelijk zijn, en we willen eigenlijk dat deze functie alleen de mogelijke, of de niet mogelijke activiteiten terugstuurt in de return statement. Om dit voor elkaar te krijgen, heeft de functie twee argumenten nodig: de temperatuur, en een boolean die aangeeft of we de mogelijke of de niet mogelijke activiteiten terug moeten sturen.
+
+Wanneer we de response krijgen van de API moet de data gemuteerd worden voordat we het kunnen gebruiken. De code doorloopt een paar stappen:
+
+1. Nieuwe lege arrays aanmaken
+2. `null` values omzetten
+3. Activiteiten sorteren
+4. Juiste array returnen
+
+### Null values omzetten
+
+Sommige activiteiten hebben een `null` value in de `maxTemp` of de `minTemp` key. Als dit het geval is, willen we net als bij de useTemperature hook de 
