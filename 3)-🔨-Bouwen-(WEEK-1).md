@@ -250,6 +250,7 @@ Ook zijn er activiteiten die een `minTemp` value van `null` hebben, én een `max
 Ik heb in dit project een heel aantal components gemaakt, en ik heb ook in deze eerste week al een heel aantal van deze components afgekregen. De meeste van deze componenten zijn vrij simpel, maar er zijn een paar die interessant zijn om te benoemen:
 
 * CurrentTemp
+  In de CurrentTemp component is te zien hoe ik mijn data uit de useTemperature hook gebruik
 * ActivitiesList
 * ActivityItem
 
