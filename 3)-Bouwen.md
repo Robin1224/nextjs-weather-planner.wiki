@@ -463,3 +463,82 @@ section.currentTemp > div > p {
   margin-top: 1rem;
 }
 ```
+
+Uiteindelijk doen de tailwind en vanilla versie van de CSS precies hetzelfde, maar zijn ze alleen anders geschreven. Dit heeft natuurlijk het nadeel dat de code lastiger te lezen kan zijn, maar heeft het voordeel dat itereren en experimenteren met mijn code erg snel en simpel is. Alles staat op 1 plek, en ik hoef niet heen en weer te switchen tussen mijn components en stylesheets om mijn CSS aan te passen. Ook kan ik snel en gemakkelijk nieuwe elements aanspreken met CSS regels, zonder mij druk te maken over selectors.
+
+## - Breakpoints toepassen
+
+Dan is het nu tijd om mijn eerder gemaakte breakpoints toe te passen op mijn elementen. Mijn components veranderen relatief weinig op basis van de breakpoints, en veranderen vooral op basis van container queries. Dit betekent dat mijn breakpoint CSS regels nogal verspreid staan over mijn verschillende components. In mijn `CurrentTemp` component is er bijvoorbeeld 3 breakpoint regels. Deze stel ik met tailwind in door de prefix van de breakpoint te gebruiken voor mijn css class. De breakpoints die ik in mijn project gebruik heten `sm` (small) en `md` (medium). In `CurrentTemp` ziet dat er zo uit:
+
+```tsx
+<section className="bg-rose pt-1 p-5 rounded-md flex flex-col md:w-full md:max-w-[37rem] md:mx-auto">
+...
+```
+
+Als ik dit weer in vanilla CSS zou willen schrijven, zou ik eerst dezelfde CSS code als bij de vorige stap nemen, en er dan het volgende aan toevoegen:
+
+```css
+@media (min-width: 750px) {
+  section.currentTemp {
+    width: 100%;
+    max-width: 37rem;
+    margin-left: auto;
+    margin=right: auto;
+  }
+}
+```
+
+## - Meerdere elementen met hetzelfde breakpoint
+
+Wanneer ik dan nog een element heb dat ook ditzelfde breakpoint gebruikt, voeg ik deze regels hier simpelweg aan toe. Op mijn body element heb ik bijvoorbeeld de volgende regels:
+
+```tsx
+<body className="w-screen md:grid md:grid-cols-2 md:auto-rows-min">{children}</body>
+```
+
+In vanilla CSS zou mijn stylesheet met de body èn de `CurrentTemp` elementen er dus als volgt uit zien:
+
+```css
+body {
+  width: 100vw;
+}
+
+section.currentTemp {
+  background-color: var(--color-rose);
+  padding: 1.25rem;
+  padding-top: 0.25rem;
+  border-radius: 0.375rem;
+  display: flex;
+  flex-direction: column;
+}
+
+section.currentTemp > span {
+  font-size: 5.625rem
+}
+
+section.currentTemp > div > h2 {
+  display: flex;
+  flex-direction: column;
+}
+
+section.currentTemp > div > p {
+  font-weight: 100;
+  line-height: 1.75rem;
+  margin-top: 1rem;
+}
+
+@media (min-width: 750px) {
+  body {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: min-content;
+  }
+
+  section.currentTemp {
+    width: 100%;
+    max-width: 37rem;
+    margin-left: auto;
+    margin=right: auto;
+  }
+}
+```
