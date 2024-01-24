@@ -249,7 +249,7 @@ Ook zijn er activiteiten die een `minTemp` value van `null` hebben, én een `max
 # 🧱 Components
 <img src="https://github.com/Robin1224/nextjs-the-startup/assets/81151231/e5a96030-22bd-4869-a91f-7d5622d65f4e" width="300px" align="right">
 
-Ik heb in dit project een heel aantal components gemaakt, en ik heb ook in deze eerste week al een heel aantal van deze components afgekregen. De meeste van deze componenten zijn vrij simpel, maar er zijn een paar die interessant zijn om te benoemen:
+Ik heb in dit project een heel aantal components gemaakt. De meeste van deze componenten zijn vrij simpel, maar er zijn een paar die interessant zijn om te benoemen:
 
 * CurrentTemp
 > In de `CurrentTemp` component is te zien hoe ik mijn data uit de `useTemperature` hook gebruik, vooral hoe ik de twee delen van de beschrijving toepas om zo mijn temperatuur middenin de beschrijving te kunnen tonen.
@@ -363,3 +363,103 @@ export default ActivityItem;
 `ActivityItem` toont 1 activiteit, en neemt daarvoor een object als prop, meegegeven door `ActivitiesList`. Op dit object zitten dan onder anderen de keys `mainImageUrl`, `title` en `shortDescription`.
 
 Om deze data dan te tonen in ons component gebruik ik `props.activity.mainImageUrl`, `props.activity.title` en `props.activity.shortDescription`. Ik gebruik het NextJS `Image` component om de foto te renderen, omdat dit ingebouwde functionaliteit heeft voor het optimaliseren van de foto, en deze foto dan ook gecachet kan worden en lokaal geserveerd kan worden met de pagina.
+
+# 📐 Breakpoints
+
+Ik heb voor het maken van mijn layout een paar breakpoints (en container queries) gebruikt. Omdat ik in dit project tailwind gebruikt heb, zien mijn css en breakpoints er echter iets anders uit. Om aan te tonen dat ik breakpoints goed begrijp en dat ik deze ook buiten tailwind kan gebruiken, leek het mij goed om de code ook te schrijven zoals het zou zijn zònder tailwind.
+
+## - Breakpoints aanmaken
+
+Ik gebruik in mijn project twee breakpoints. Deze heb ik geconfigureerd in het `tailwind.config.ts` bestand. Dit doe ik met de volgende lijnen code:
+
+```ts
+theme: {
+  screens: {
+    'sm': '500px',
+    // => @media (min-width: 500px) { ... }
+
+    'md': '750px',
+    // => @media (min-width: 750px) { ... }
+```
+
+Dit staat gelijk aan een CSS stylesheet, waarin onderaan de stylesheet de volgende regels staan:
+
+```css
+@media (min-width: 500px) {
+  ...
+}
+
+@media (min-width: 750px) {
+  ...
+}
+```
+
+De reden dat ik hier `min-width` gebruik in plaats van `max-width`, is omdat ik bij dit project heb gewerkt met een mobile-first workflow. Dit betekent dat ik al mijn CSS eerst schrijf voor een mobiele layout, en dat ik er dan voor zorg dat de CSS regels aangepast worden als het scherm te groot wordt.
+
+## - Mobiele CSS schrijven
+
+Vervolgens schrijf ik mijn standaard CSS voor de mobiele layout. Dit doe ik in tailwind door middel van utility classes. Dit betekent dat ik mijn css regels composeer door bepaalde vooringestelde classes toe te voegen aan mijn components. Tailwind kijkt vervolgens welke van deze classes ik allemaal gebruik in mijn project, en zet alleen deze classes (met desbetreffende CSS regels) vervolgens in de stylesheet van mijn website. Dit concept heet [Atomic CSS](https://css-tricks.com/lets-define-exactly-atomic-css/). 
+
+Als voorbeeld neem ik mijn TSX code voor de `CurrentTemp` component. Zonder mijn breakpoints ziet het er uit als volgt:
+
+```tsx
+<section className="bg-rose pt-1 p-5 rounded-md flex flex-col">
+  <span className="text-[5.625rem]">{props.temperature.temp}˚</span>
+  <div className="flex flex-col">
+    <h2 className="text-lg leading-7">
+      {props.temperature.title_1}
+      {props.temperature.temp}
+      {props.temperature.title_2}
+    </h2>
+    <p className="font-thin leading-7 mt-4">
+      {props.temperature.description}
+    </p>
+  </div>
+</section>
+```
+
+Als ik dit in vanilla CSS zou willen schrijven, zou dat er als volgt uit zien:
+
+```tsx
+<section className="currentTemp">
+  <span>{props.temperature.temp}˚</span>
+  <div>
+    <h2>
+      {props.temperature.title_1}
+      {props.temperature.temp}
+      {props.temperature.title_2}
+    </h2>
+    <p>
+      {props.temperature.description}
+    </p>
+  </div>
+</section>
+```
+
+En een apart CSS stylesheet met de volgende regels:
+
+```css
+section.currentTemp {
+  background-color: var(--color-rose);
+  padding: 1.25rem;
+  padding-top: 0.25rem;
+  border-radius: 0.375rem;
+  display: flex;
+  flex-direction: column;
+}
+
+section.currentTemp > span {
+  font-size: 5.625rem
+}
+
+section.currentTemp > div > h2 {
+  display: flex;
+  flex-direction: column;
+}
+
+section.currentTemp > div > p {
+  font-weight: 100;
+  line-height: 1.75rem;
+  margin-top: 1rem;
+}
+```
