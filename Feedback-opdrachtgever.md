@@ -14,4 +14,4 @@ Over het algemeen was mijn opdrachtgever erg tevreden met mijn website. Zij vond
 
 ### Specifieke feedback
 
-Specifieke feedback hebben we nog niet gekregen. Onze opdrachtgever vertelde ons dat zij in hun eigen tijd, na de meeting, door onze code zouden kijken en ons specifieke feedback zouden geven op onze geschreven code. Hier hebben wij tot nu toe echter nog niets over teruggehoord.
+Specifieke feedback hebben we nog niet veel gekregen. Onze opdrachtgever vertelde ons dat zij in hun eigen tijd, na de meeting, door onze code zouden kijken en ons specifieke feedback zouden geven op onze geschreven code. Hier hebben wij tot nu toe echter nog niets over teruggehoord. Wel kreeg ik de opmerking dat mijn website net iets te breed is, en dat er daarom een horizontale scrollbar aanwezig is. Dit is natuurlijk niet de bedoeling.
